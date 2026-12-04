@@ -1,4 +1,5 @@
-import React from 'react'
+
+import React, { useState } from 'react';
 import {
   PlusCircle,
   Package,
@@ -6,7 +7,12 @@ import {
   History,
   Store,
   ArrowUpRight
-} from 'lucide-react'
+} from 'lucide-react';
+
+import NewRequest from './pages/NewRequest.jsx';
+import Inventory from './pages/Inventory.jsx';
+import ReviewQuotation from './pages/ReviewQuotation.jsx';
+import OrderHistory from './pages/OrderHistory.jsx';
 
 const cards = [
   {
@@ -33,9 +39,27 @@ const cards = [
     description: 'View previous orders',
     number: '04'
   }
-]
+];
 
 function App() {
+  const [activePage, setActivePage] = useState('Dashboard');
+
+  
+    const pageComponents = {
+  'New Request': <NewRequest onBack={() => setActivePage('Dashboard')} />,
+  'Inventory': <Inventory onBack={() => setActivePage('Dashboard')} />,
+  'Quotations': <ReviewQuotation onBack={() => setActivePage('Dashboard')} />,
+  'Order History': <OrderHistory onBack={() => setActivePage('Dashboard')} />
+};
+  if (activePage !== 'Dashboard') {
+    return (
+      <div>
+        
+        {pageComponents[activePage]}
+      </div>
+    );
+  }
+
   return (
     <div style={{
       minHeight: '100vh',
@@ -70,13 +94,18 @@ function App() {
           marginTop: '28px'
         }}>
           {cards.map(({ icon: Icon, title, description, number }) => (
-            <div key={title} style={{
-              background: 'white',
-              padding: '26px',
-              borderRadius: '16px',
-              border: '1px solid #e5ebe5',
-              boxShadow: '0 5px 18px rgba(20, 60, 35, 0.05)'
-            }}>
+            <div
+              key={title}
+              onClick={() => setActivePage(title)}
+              style={{
+                background: 'white',
+                padding: '26px',
+                borderRadius: '16px',
+                border: '1px solid #e5ebe5',
+                boxShadow: '0 5px 18px rgba(20, 60, 35, 0.05)',
+                cursor: 'pointer'
+              }}
+            >
               <div style={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -106,7 +135,7 @@ function App() {
         </div>
       </main>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
