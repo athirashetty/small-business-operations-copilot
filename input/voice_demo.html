@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dukaan Saathi — Phase 2 Browser Voice Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --border: #d8dee6;
+      --text: #1c2430;
+      --muted: #556275;
+      --accent: #0f62fe;
+      --accent-hover: #0043ce;
+      --danger: #b42318;
+      --ok-bg: #ecfdf3;
+      --ok-border: #abefc6;
+      --ok-text: #067647;
+      --warn-bg: #fffaeb;
+      --warn-border: #fedf89;
+      --warn-text: #b54708;
+      --err-bg: #fef3f2;
+      --err-border: #fecdca;
+      --err-text: #b42318;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .banner.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .banner.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .banner.error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    select,
+    textarea,
+    button {
+      font: inherit;
+    }
+
+    select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      min-width: 240px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #eef2f6;
+      color: var(--text);
+    }
+
+    .badge.listening {
+      background: #e0ecff;
+      color: var(--accent);
+    }
+
+    button {
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button.danger {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .raw-box {
+      padding: 10px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: #fafbfc;
+      color: var(--muted);
+      font-size: 0.93rem;
+      min-height: 42px;
+      white-space: pre-wrap;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+    }
+
+    .interim {
+      min-height: 22px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .checkbox-label input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #141a23;
+      color: #e6edf3;
+      overflow-x: auto;
+      font-size: 0.85rem;
+    }
+
+    .history-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>Dukaan Saathi — Phase 2 Voice Input Demo</h1>
+      <p class="subtitle">
+        Standalone browser test page using Web Speech API (<code>SpeechRecognition</code> / <code>webkitSpeechRecognition</code>).
+        Does not connect to the backend or automatically submit or approve orders.
+      </p>
+      <div id="capability-banner" class="banner" style="margin-top: 12px;"></div>
+      <div id="error-banner" class="banner error" style="margin-top: 10px; display: none;"></div>
+    </section>
+
+    <section class="card">
+      <div class="field">
+        <label for="language-select">Customer Language</label>
+        <div class="row">
+          <select id="language-select">
+            <option value="en">English (en-IN)</option>
+            <option value="hi">Hindi — हिन्दी (hi-IN)</option>
+            <option value="kn">Kannada — ಕನ್ನಡ (kn-IN)</option>
+          </select>
+          <span id="locale-badge" class="badge">Locale: en-IN</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Voice Controls (Browser Microphone)</label>
+        <div class="row">
+          <button id="start-mic-btn" type="button" class="primary">Start Voice Input</button>
+          <button id="stop-mic-btn" type="button" class="danger" disabled>Stop</button>
+          <button id="clear-btn" type="button">Clear</button>
+          <span id="speech-status" class="badge">Ready</span>
+        </div>
+        <label class="checkbox-label" style="margin-top: 6px; font-size: 0.88rem; color: var(--muted);">
+          <input id="append-voice-checkbox" type="checkbox">
+          <span>Append new voice capture to existing text</span>
+        </label>
+        <div id="interim-preview" class="interim" aria-live="polite"></div>
+      </div>
+
+      <div class="field">
+        <label for="raw-transcript-display">Original Raw Transcript (Read-Only Reference)</label>
+        <div id="raw-transcript-display" class="raw-box">None captured yet (typed input mode).</div>
+      </div>
+
+      <div class="field">
+        <label for="enquiry-textarea">Editable Customer Enquiry (Voice Transcript or Typed Input)</label>
+        <textarea
+          id="enquiry-textarea"
+          placeholder="Speak using the button above, or type a customer enquiry directly (for example: '2 kg rice and 1 packet sugar')..."
+        ></textarea>
+      </div>
+
+      <div class="field">
+        <label class="checkbox-label">
+          <input id="review-checkbox" type="checkbox" disabled>
+          <span>I have reviewed and verified this customer enquiry text before preparing a local preview.</span>
+        </label>
+      </div>
+
+      <div class="row">
+        <button id="preview-submit-btn" type="button" class="primary" disabled>
+          Prepare Local Preview (No Backend Submit)
+        </button>
+        <span id="mode-badge" class="badge">Mode: typed</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Local Reviewed Enquiry Preview</h2>
+      <p class="muted" style="margin-top: 0;">
+        Shows the exact reviewed object locally in this browser tab. Nothing is sent to a server or auto-approved.
+      </p>
+      <pre id="preview-output">No reviewed enquiry prepared yet.</pre>
+    </section>
+
+    <section class="card">
+      <h2>Local Tab Edit Log (Raw vs. Reviewed)</h2>
+      <p class="muted" style="margin-top: 0;">
+        Records shopkeeper edits made in this tab only. Past edits are never applied automatically to new requests.
+      </p>
+      <ul id="session-history-list" class="history-list">
+        <li class="muted">No manual transcript edits recorded in this session yet.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="./browser_speech.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const Speech = window.DukaanBrowserSpeech;
+      if (!Speech) {
+        return;
+      }
+
+      const capabilityBanner = document.getElementById("capability-banner");
+      const errorBanner = document.getElementById("error-banner");
+      const languageSelect = document.getElementById("language-select");
+      const localeBadge = document.getElementById("locale-badge");
+      const startMicBtn = document.getElementById("start-mic-btn");
+      const stopMicBtn = document.getElementById("stop-mic-btn");
+      const clearBtn = document.getElementById("clear-btn");
+      const appendVoiceCheckbox = document.getElementById("append-voice-checkbox");
+      const speechStatus = document.getElementById("speech-status");
+      const interimPreview = document.getElementById("interim-preview");
+      const rawDisplay = document.getElementById("raw-transcript-display");
+      const enquiryTextarea = document.getElementById("enquiry-textarea");
+      const reviewCheckbox = document.getElementById("review-checkbox");
+      const previewSubmitBtn = document.getElementById("preview-submit-btn");
+      const modeBadge = document.getElementById("mode-badge");
+      const previewOutput = document.getElementById("preview-output");
+      const historyList = document.getElementById("session-history-list");
+
+      const reviewState = Speech.createEnquiryReviewState(languageSelect.value);
+      const localEdits = [];
+      let isListening = false;
+
+      function showError(message) {
+        if (!message) {
+          errorBanner.style.display = "none";
+          errorBanner.textContent = "";
+          return;
+        }
+        errorBanner.style.display = "block";
+        errorBanner.textContent = message;
+      }
+
+      function updateCapabilityBanner() {
+        const supported = Speech.isSpeechRecognitionSupported(window);
+        const isFileProtocol = window.location.protocol === "file:";
+
+        if (!supported) {
+          capabilityBanner.className = "banner warn";
+          capabilityBanner.textContent =
+            "Browser SpeechRecognition / webkitSpeechRecognition is unavailable in this browser. Typed input below remains fully available.";
+          startMicBtn.disabled = true;
+          return;
+        }
+
+        if (isFileProtocol) {
+          capabilityBanner.className = "banner warn";
+          capabilityBanner.textContent =
+            "Opened via file:// URL. Browsers may block microphone access on file://; serve via localhost (python -m http.server 8000) for microphone testing. Typed input works either way.";
+          return;
+        }
+
+        capabilityBanner.className = "banner ok";
+        capabilityBanner.textContent =
+          "Web Speech API is available in this browser. Choose English (en-IN), Hindi (hi-IN), or Kannada (kn-IN), or type directly below.";
+      }
+
+      function syncUi() {
+        const state = reviewState.getState();
+        const speechSupported = Speech.isSpeechRecognitionSupported(window);
+
+        localeBadge.textContent = "Locale: " + state.speechLocale;
+        modeBadge.textContent = "Mode: " + state.inputMode;
+
+        if (enquiryTextarea.value !== state.editedText) {
+          enquiryTextarea.value = state.editedText;
+        }
+
+        rawDisplay.textContent = state.rawTranscript
+          ? state.rawTranscript
+          : "None captured yet (typed input mode).";
+
+        reviewCheckbox.disabled = !state.canConfirmReview;
+        reviewCheckbox.checked = state.reviewed;
+        previewSubmitBtn.disabled = !state.canPreparePreview;
+
+        startMicBtn.disabled = !speechSupported || isListening;
+        stopMicBtn.disabled = !isListening;
+      }
+
+      function renderSessionEdits() {
+        historyList.innerHTML = "";
+        if (localEdits.length === 0) {
+          const emptyItem = document.createElement("li");
+          emptyItem.className = "muted";
+          emptyItem.textContent = "No manual transcript edits recorded in this session yet.";
+          historyList.appendChild(emptyItem);
+          return;
+        }
+
+        localEdits.forEach(function (entry) {
+          const item = document.createElement("li");
+          item.textContent =
+            "[" +
+            entry.speech_locale +
+            "] Raw: \"" +
+            entry.raw_transcript +
+            "\" -> Reviewed: \"" +
+            entry.reviewed_text +
+            "\"";
+          historyList.appendChild(item);
+        });
+      }
+
+      const speechController = Speech.createBrowserSpeechController({
+        windowObj: window,
+        language: languageSelect.value,
+        continuous: false,
+        interimResults: true,
+        onStatus: function (info) {
+          isListening = Boolean(info.listening);
+          speechStatus.textContent = info.message || info.status;
+          speechStatus.className = isListening ? "badge listening" : "badge";
+          syncUi();
+        },
+        onInterim: function (interimText) {
+          interimPreview.textContent = interimText ? "Hearing: " + interimText : "";
+        },
+        onFinalTranscript: function (payload) {
+          showError("");
+          const shouldAppend = Boolean(appendVoiceCheckbox.checked);
+          const textToApply = shouldAppend ? payload.chunk : payload.transcript;
+          reviewState.applyVoiceTranscript(textToApply, { append: shouldAppend });
+          syncUi();
+        },
+        onError: function (err) {
+          isListening = false;
+          showError(err.message);
+          syncUi();
+        },
+      });
+
+      languageSelect.addEventListener("change", function () {
+        showError("");
+        speechController.setLanguage(languageSelect.value);
+        reviewState.setLanguage(languageSelect.value);
+        syncUi();
+      });
+
+      startMicBtn.addEventListener("click", function () {
+        showError("");
+        interimPreview.textContent = "";
+        speechController.start();
+      });
+
+      stopMicBtn.addEventListener("click", function () {
+        speechController.stop();
+      });
+
+      clearBtn.addEventListener("click", function () {
+        showError("");
+        interimPreview.textContent = "";
+        if (isListening) {
+          speechController.stop();
+        }
+        reviewState.clear();
+        previewOutput.textContent = "No reviewed enquiry prepared yet.";
+        syncUi();
+      });
+
+      enquiryTextarea.addEventListener("input", function () {
+        reviewState.setEditedText(enquiryTextarea.value);
+        syncUi();
+      });
+
+      reviewCheckbox.addEventListener("change", function () {
+        reviewState.setReviewed(reviewCheckbox.checked);
+        syncUi();
+      });
+
+      previewSubmitBtn.addEventListener("click", function () {
+        try {
+          const payload = reviewState.buildPreviewPayload();
+          previewOutput.textContent = JSON.stringify(payload, null, 2);
+          if (payload.was_edited) {
+            localEdits.push(payload);
+            renderSessionEdits();
+          }
+          showError("");
+        } catch (err) {
+          showError(err.message || String(err));
+        }
+      });
+
+      updateCapabilityBanner();
+      syncUi();
+    })();
+  </script>
+</body>
+</html>
