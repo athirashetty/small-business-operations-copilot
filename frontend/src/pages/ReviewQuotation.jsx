@@ -2,8 +2,29 @@
 import { useState } from 'react';
 import { ArrowLeft, CheckCircle, XCircle, AlertTriangle, FileText } from 'lucide-react';
 
+const STATUS_STORAGE_KEY = 'dukaan-saathi:quotation-status';
+const VALID_STATUSES = ['Pending', 'Approved', 'Rejected'];
+
+function readSavedStatus() {
+  try {
+    const savedStatus = window.localStorage.getItem(STATUS_STORAGE_KEY);
+    return VALID_STATUSES.includes(savedStatus) ? savedStatus : 'Pending';
+  } catch {
+    return 'Pending';
+  }
+}
+
 export default function ReviewQuotation({ onBack }) {
-  const [status, setStatus] = useState('Pending');
+  const [status, setStatus] = useState(readSavedStatus);
+
+  const updateStatus = (nextStatus) => {
+    setStatus(nextStatus);
+    try {
+      window.localStorage.setItem(STATUS_STORAGE_KEY, nextStatus);
+    } catch {
+      // Keep the current status usable when browser storage is unavailable.
+    }
+  };
 
   const items = [
     { name: 'Rice', quantity: '2 kg', price: 120, stock: 'Available' },
@@ -15,7 +36,7 @@ export default function ReviewQuotation({ onBack }) {
 
   return (
     <div style={styles.page}>
-      <button style={styles.back}onClick={onBac} >k
+      <button style={styles.back} onClick={onBack}>
         <ArrowLeft size={18} /> Back
       </button>
 
@@ -77,10 +98,10 @@ export default function ReviewQuotation({ onBack }) {
         <p>Current Status: <strong>{status}</strong></p>
 
         <div style={styles.actions}>
-          <button style={styles.approve} onClick={() => setStatus('Approved')}>
+          <button style={styles.approve} onClick={() => updateStatus('Approved')}>
             <CheckCircle size={18} /> Approve
           </button>
-          <button style={styles.reject} onClick={() => setStatus('Rejected')}>
+          <button style={styles.reject} onClick={() => updateStatus('Rejected')}>
             <XCircle size={18} /> Reject
           </button>
         </div>
