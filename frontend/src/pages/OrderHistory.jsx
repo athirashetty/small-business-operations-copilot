@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, History, Search } from 'lucide-react';
 
-const orders = [
+export const orders = [
   { id: 'ORD001', customer: 'Rahul', items: 'Rice, Cooking Oil', total: 270, date: '04 Dec 2026', status: 'Approved' },
   { id: 'ORD002', customer: 'Priya', items: 'Sugar, Milk', total: 120, date: '04 Dec 2026', status: 'Pending' },
   { id: 'ORD003', customer: 'Ananya', items: 'Wheat Flour, Biscuits', total: 150, date: '03 Dec 2026', status: 'Completed' },

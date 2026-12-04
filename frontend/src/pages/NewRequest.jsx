@@ -6,7 +6,7 @@ const examples = [
   'Half kilo sugar, 2 milk packets and a dozen eggs',
 ];
 
-export default function NewRequest({ onBack }) {
+export default function NewRequest({ onBack, onSubmit }) {
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [request, setRequest] = useState('');
@@ -19,7 +19,7 @@ export default function NewRequest({ onBack }) {
       alert('Please enter customer name and request details.');
       return;
     }
-    alert('Request submitted successfully! AI extraction will be connected soon.');
+    onSubmit?.({ customer: customerName.trim(), phone: phone.trim(), message: request.trim() });
     setSubmitted(true);
     setCustomerName('');
     setPhone('');
@@ -39,7 +39,7 @@ export default function NewRequest({ onBack }) {
             <div className="form-span"><label className="field-label" htmlFor="customer-request">What do they need? <span aria-hidden="true">*</span></label><textarea id="customer-request" className="field textarea" value={request} onChange={(e) => setRequest(e.target.value)} placeholder="Write it just like the customer said it. Hindi, English or a mix—whatever works." required /><small style={{ display: 'block', marginTop: 7, color: '#756e79' }}>Add quantities and sizes when you know them. We’ll organize the list for you.</small></div>
             <div className="form-span" style={{ display: 'flex', justifyContent: 'flex-end' }}><button className="button button-primary" type="submit"><Send size={17} /> Submit request <ArrowRight size={16} /></button></div>
           </div>
-          {submitted && <p className="success-message" role="status"><Check size={17} /> Request submitted. AI extraction will be connected soon.</p>}
+          {submitted && <p className="success-message" role="status"><Check size={17} /> Added to this browser’s preview session. No backend request or AI extraction was run.</p>}
         </form>
         <aside className="panel example-card"><div className="section-kicker">A little inspiration</div><h2 style={{ margin: '8px 0 12px', fontSize: 23 }}>Say it your way.</h2><p>Requests can be casual. Include the product, quantity and size if you have them.</p>{examples.map((example) => <button key={example} onClick={() => setRequest(example)} style={{ width: '100%', marginTop: 10, padding: 13, border: '2px solid var(--ink)', borderRadius: 10, background: '#fffdf7', textAlign: 'left', lineHeight: 1.5, cursor: 'pointer' }}><MessageSquare size={15} style={{ verticalAlign: 'middle', marginRight: 6 }} />{example}</button>)}</aside>
       </div>
