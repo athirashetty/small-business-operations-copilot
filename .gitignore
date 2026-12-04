@@ -21,3 +21,8 @@ __pycache__/
 *.sqlite3
 *.db
 .env
+
+# Python virtual environments
+.venv/
+backend/.venv/
+
