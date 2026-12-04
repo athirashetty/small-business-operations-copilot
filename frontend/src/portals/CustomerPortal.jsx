@@ -1,30 +1,133 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, BadgeCheck, Bot, Boxes, Check, ChevronRight, Clock3, FileText, Home, LogOut, MessageCircle, Package, Plus, Search, Send, ShoppingBag, Store, UserRound, Wallet } from 'lucide-react';
-import { demoOrders, demoProducts, demoQuotations } from '../demoData.js';
+import React from 'react';
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import {
+  Bell,
+  Bot,
+  Boxes,
+  FileText,
+  Home,
+  LogOut,
+  MessageCircle,
+  Send,
+  ShoppingBag,
+  Store,
+  UserRound,
+  Wallet,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
+import {
+  CustomerAssistantPage,
+  CustomerContactPage,
+  CustomerDashboardPage,
+  CustomerNotificationsPage,
+  CustomerOrdersPage,
+  CustomerPaymentsPage,
+  CustomerProfilePage,
+  CustomerQuotationsBillsPage,
+  CustomerRequestsPage,
+  CustomerShopPage,
+} from '../pages/customer/CustomerPages.jsx';
 
-const links=[['Dashboard','dashboard',Home],['Shop / Products','shop',ShoppingBag],['My Requests','requests',Send],['My Orders','orders',Boxes],['Quotations & Bills','quotations',FileText],['Payments','payments',Wallet],['My Profile','profile',UserRound],['Contact Shop','contact',MessageCircle]];
-const money=(n)=>`₹${Number(n||0).toLocaleString('en-IN')}`;
-function Heading({title,description,action}) { return <div className="portal-heading"><div><div className="eyebrow">Customer workspace</div><h1>{title}</h1><p>{description}</p></div>{action}</div>; }
-function Notice({children}) { return <div className="demo-notice"><Clock3 size={16}/><span>{children}</span></div>; }
-function Status({value}) { return <span className={`status-pill ${String(value).toLowerCase().includes('pend')?'status-pending':''}`}>{value}</span>; }
+const CUSTOMER_NAV = [
+  ['Dashboard', 'dashboard', Home],
+  ['Shop / Products', 'shop', ShoppingBag],
+  ['My Requests', 'requests', Send],
+  ['My Orders', 'orders', Boxes],
+  ['Quotations & Bills', 'quotations', FileText],
+  ['Payments & Udhaar', 'payments', Wallet],
+  ['AI Customer Assistant', 'assistant', Bot],
+  ['Notifications', 'notifications', Bell],
+  ['My Profile', 'profile', UserRound],
+  ['Contact Shop', 'contact', MessageCircle],
+];
 
-export default function CustomerPortal({route,navigate,logout,requests=[],setRequests=()=>{}}) {
-  const [search,setSearch]=useState(''); const [category,setCategory]=useState('All'); const [message,setMessage]=useState(''); const [draftItems,setDraftItems]=useState([]); const [notice,setNotice]=useState(''); const [quoteStatus,setQuoteStatus]=useState('Sent');
-  const slug=route.split('/')[2]||'dashboard'; const labels=Object.fromEntries(links.map(x=>[x[1],x[0]])); const title=labels[slug]||'Dashboard';
-  const categories=['All',...new Set(demoProducts.map(p=>p.category))];
-  const products=useMemo(()=>demoProducts.filter(p=>(category==='All'||p.category===category)&&p.name.toLowerCase().includes(search.toLowerCase())),[category,search]);
-  const add=(p)=>{setDraftItems(old=>{const found=old.find(i=>i.id===p.id);return found?old.map(i=>i.id===p.id?{...i,quantity:i.quantity+1}:i):[...old,{...p,quantity:1}]});setNotice(`${p.name} added to your request draft.`)};
-  const submit=()=>{if(!message.trim()&&!draftItems.length){setNotice('Add a product or write your request first.');return;}const itemsText=draftItems.map(x=>`${x.quantity} × ${x.name}`).join(', ');const next={id:`REQ-${Date.now().toString().slice(-6)}`,customer:'Demo Customer',message:[message.trim(),itemsText].filter(Boolean).join(' · '),date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),status:'Submitted (demo)'};setRequests(old=>[next,...old]);setMessage('');setDraftItems([]);setNotice('Request added to this browser session. No shop or backend was contacted.');};
-  let content;
-  if(slug==='dashboard') content=<><Heading title="Welcome, Customer" description="Your shop requests and order updates, all together." action={<button className="button button-primary" onClick={()=>navigate('/customer/shop')}><Plus size={16}/> Start a request</button>}/><section className="customer-hero"><div><span className="hero-overline"><Store size={15}/> DEMO KIRANA STORE</span><h2>Your neighbourhood shop,<br/>a little closer.</h2><p>Browse the example catalogue, send a request and keep track of updates.</p><button className="button button-gold" onClick={()=>navigate('/customer/shop')}>Browse products <ArrowRight size={15}/></button></div><div className="customer-hero-art"><Store size={55}/></div></section><div className="mini-stat-grid"><div className="mini-stat"><span><Send size={18}/></span><small>Requests this session</small><strong>{requests.length}</strong></div><div className="mini-stat"><span><ShoppingBag size={18}/></span><small>Sample orders</small><strong>{demoOrders.filter(o=>o.customer==='Rahul').length}</strong></div><div className="mini-stat"><span><Wallet size={18}/></span><small>Payment status</small><strong>Example only</strong></div></div><div className="customer-two-col"><section className="portal-card"><div className="portal-card-head"><div><span className="section-kicker">Your activity</span><h2>Recent requests</h2></div><button className="text-link" onClick={()=>navigate('/customer/requests')}>View all <ChevronRight size={14}/></button></div>{requests.length?requests.slice(0,3).map(r=><div className="simple-row" key={r.id}><span className="activity-icon"><FileText size={16}/></span><div><strong>{r.message}</strong><small>{r.date}</small></div><Status value={r.status}/></div>):<div className="portal-empty"><ShoppingBag size={24}/><strong>No requests yet</strong><span>Browse the sample catalogue to start one.</span></div>}</section><section className="portal-card"><span className="section-kicker">Quick links</span><h2>What would you like to do?</h2><button className="quick-action" onClick={()=>navigate('/customer/shop')}><span className="quick-icon"><Search size={17}/></span><span className="quick-copy"><strong>Browse products</strong><small>Search the example catalogue</small></span><ChevronRight size={15}/></button><button className="quick-action" onClick={()=>navigate('/customer/quotations')}><span className="quick-icon"><FileText size={17}/></span><span className="quick-copy"><strong>View quotation</strong><small>Open a sample estimate</small></span><ChevronRight size={15}/></button></section></div></>;
-  else if(slug==='shop') content=<><Heading title="Shop / Products" description="Browse the sample products and add items to your request."/><Notice>Products, prices and stock below are sample data. Availability must be confirmed by the shop.</Notice><div className="catalog-tools"><label className="search-field"><Search size={17}/><input aria-label="Search products" placeholder="Search products…" value={search} onChange={e=>setSearch(e.target.value)}/></label><select className="field category-select" value={category} onChange={e=>setCategory(e.target.value)} aria-label="Filter by category">{categories.map(c=><option key={c}>{c}</option>)}</select></div><div className="catalog-layout"><div className="catalog-grid">{products.map(p=><article className="catalog-card" key={p.id}><span className="catalog-icon"><Package size={22}/></span><span className="tag">{p.category}</span><h3>{p.name}</h3><p>{money(p.price)} / {p.unit.replace(/s$/,'')}</p><small>Example stock: {p.quantity} {p.unit}</small><button className="button button-outline" onClick={()=>add(p)}><Plus size={15}/> Add to request</button></article>)}</div><aside className="portal-card draft-card"><span className="section-kicker">Your basket</span><h2>Request draft</h2>{draftItems.length?draftItems.map(i=><div className="basket-row" key={i.id}><span>{i.quantity} × {i.name}</span><strong>{money(i.price*i.quantity)}</strong></div>):<p className="muted">Add products to begin.</p>}<label className="field-label" htmlFor="customer-request-message">Add a message or special instructions</label><textarea id="customer-request-message" className="field textarea" value={message} onChange={e=>setMessage(e.target.value)} placeholder="e.g. Please deliver after 6 pm…"/><button className="button button-primary full-button" onClick={submit}><Send size={15}/> Submit demo request</button>{notice&&<p className="form-notice" role="status">{notice}</p>}<p className="helper-text">No AI extraction or actual order is created.</p></aside></div></>;
-  else if(slug==='requests') content=<><Heading title="My Requests" description="Requests you submitted during this browser session." action={<button className="button button-primary" onClick={()=>navigate('/customer/shop')}><Plus size={15}/> New request</button>}/><Notice>These temporary demo requests are not saved to an account or visible outside this browser session.</Notice><div className="portal-card">{requests.length?requests.map(r=><article className="request-row" key={r.id}><div className="request-avatar"><FileText size={18}/></div><div className="request-main"><strong>{r.id}</strong><p>{r.message}</p><small>{r.date}</small></div><Status value={r.status}/></article>):<div className="portal-empty"><Send size={26}/><strong>No requests yet</strong><span>Send your first request from Shop / Products.</span><button className="button button-outline" onClick={()=>navigate('/customer/shop')}>Browse products</button></div>}</div></>;
-  else if(slug==='orders') content=<><Heading title="My Orders" description="Example order history for the customer portal."/><Notice>Order tracking and status timelines require the backend order service. These are sample records.</Notice><div className="portal-card">{demoOrders.slice(0,2).map(o=><div className="order-card" key={o.id}><div className="order-card-top"><div><span className="section-kicker">{o.id}</span><h2>{o.items}</h2></div><Status value={o.status}/></div><div className="order-card-bottom"><span>{o.date}</span><strong>{money(o.total)}</strong></div><div className="timeline-preview"><span className="done"><BadgeCheck size={15}/> Request received</span><span className={o.status==='Pending'?'current':''}><Clock3 size={15}/> {o.status==='Pending'?'Awaiting confirmation':'Shop update'}</span><span><Boxes size={15}/> Fulfilment</span></div></div>)}</div></>;
-  else if(slug==='quotations') content=<><Heading title="Quotations & Bills" description="Review the sample estimate and its status."/><Notice>Accept/reject below changes only this page's preview state. PDF and invoice downloads are not configured.</Notice><div className="portal-card quote-customer-card"><div className="portal-card-head"><div><span className="section-kicker">{demoQuotations[0].id} · {demoQuotations[0].date}</span><h2>Estimate from Demo Kirana Store</h2></div><Status value={quoteStatus}/></div><p>For Rahul · {demoQuotations[0].items}</p><div className="total-row"><span>Estimated total</span><strong>{money(demoQuotations[0].total)}</strong></div><div className="login-actions"><button className="button button-primary" onClick={()=>setQuoteStatus('Accepted (demo)')}><Check size={16}/> Accept estimate</button><button className="button button-outline" onClick={()=>setQuoteStatus('Declined (demo)')}>Decline</button></div><button className="text-link" onClick={()=>setNotice('PDF export is unavailable until quotation documents are provided by the backend.') }><FileText size={15}/> Download quotation</button>{notice&&<p className="form-notice">{notice}</p>}</div></>;
-  else if(slug==='payments') content=<><Heading title="Payments" description="Example payment status and transaction view."/><Notice>This is not a payment gateway or verified account ledger. No payment can be made from this preview.</Notice><div className="portal-card"><div className="portal-card-head"><div><span className="section-kicker">Example account</span><h2>Payment history</h2></div><span className="tag">Sample only</span></div><div className="simple-row"><span className="activity-icon"><Wallet size={17}/></span><div><strong>Outstanding example</strong><small>For demonstration only</small></div><strong>{money(120)}</strong></div><div className="simple-row"><span className="activity-icon"><BadgeCheck size={17}/></span><div><strong>Previous payment example</strong><small>03 Dec 2026 · sample entry</small></div><strong>{money(150)}</strong></div></div></>;
-  else if(slug==='profile') content=<><Heading title="My Profile" description="Profile information for this preview session."/><div className="portal-card profile-view"><span className="profile-avatar"><UserRound size={26}/></span><div><span className="section-kicker">Preview account</span><h2>Demo Customer</h2><p className="muted">No sign-in is active. Personal profile data is not connected.</p></div></div><Notice>Account registration, profile editing and secure customer-specific access require the authentication service.</Notice></>;
-  else if(slug==='contact') content=<><Heading title="Contact Shop" description="Open a WhatsApp message to contact the shop."/><div className="portal-card contact-card"><span className="contact-icon"><MessageCircle size={26}/></span><h2>Talk to Demo Kirana Store</h2><p className="muted">WhatsApp Business is not configured. You can open WhatsApp with a generic prefilled message; no message is sent automatically.</p><a className="button button-primary" href={`https://wa.me/?text=${encodeURIComponent('Hello, I have a question for Demo Kirana Store.')}`} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Open WhatsApp</a></div></>;
-  else content=<Heading title={title} description="Customer preview workspace."/>;
+export default function CustomerPortal() {
+  const { user, shop, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const slug = location.pathname.split('/')[2] || 'dashboard';
+  const pageTitle = CUSTOMER_NAV.find((item) => item[1] === slug)?.[0] || 'Dashboard';
 
-  return <div className="app-shell"><aside className="sidebar"><div className="brand"><span className="brand-mark"><Store size={21}/></span><span className="brand-copy"><span className="brand-name">Dukaan Saathi</span><span className="brand-caption">Customer space</span></span></div><div className="nav-label">Your shop</div><nav className="nav-list">{links.map(([label,path,Icon])=><button key={path} className={`nav-item ${slug===path?'active':''}`} onClick={()=>navigate(`/customer/${path}`)} title={label}><span className="nav-icon"><Icon size={18}/></span><span className="nav-text">{label}</span></button>)}</nav><div className="sidebar-note"><Store size={16}/><span>Customer preview<br/>Session-only requests</span></div><button className="nav-item logout-item" onClick={logout}><span className="nav-icon"><LogOut size={18}/></span><span className="nav-text">Exit preview</span></button></aside><main className="workspace"><header className="topbar"><div className="topbar-context"><span className="topbar-overline">Customer portal</span><span className="breadcrumb"><Store size={14}/> {title}</span></div><div className="topbar-right"><span className="demo-chip">Preview · sample data</span><span className="avatar">DC</span></div></header><div className="content">{content}</div></main></div>;
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
+  };
+
+  const initials = (user?.name || 'CU')
+    .split(' ')
+    .map((s) => s[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <span className="brand-mark"><Store size={21} /></span>
+          <span className="brand-copy">
+            <span className="brand-name">Dukaan Saathi</span>
+            <span className="brand-caption">Customer space</span>
+          </span>
+        </div>
+
+        <div className="nav-label">Your shop</div>
+        <nav className="nav-list ds-nav-scroll">
+          {CUSTOMER_NAV.map(([label, path, Icon]) => (
+            <NavLink
+              key={path}
+              to={`/customer/${path}`}
+              className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+              title={label}
+            >
+              <span className="nav-icon"><Icon size={17} /></span>
+              <span className="nav-text">{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="sidebar-note">
+          <Store size={15} />
+          <span>{shop?.name}<br />Connected shop</span>
+        </div>
+
+        <button className="nav-item logout-item" onClick={handleLogout}>
+          <span className="nav-icon"><LogOut size={17} /></span>
+          <span className="nav-text">Logout</span>
+        </button>
+      </aside>
+
+      <main className="workspace">
+        <header className="topbar">
+          <div className="topbar-context">
+            <span className="topbar-overline">Customer portal</span>
+            <span className="breadcrumb"><Store size={14} /> {pageTitle}</span>
+          </div>
+          <div className="topbar-right">
+            <span className="tag">{shop?.name}</span>
+            <button className="button button-small button-outline ds-mobile-logout" onClick={handleLogout}>
+              <LogOut size={13} /> Logout
+            </button>
+            <span className="avatar" title={user?.name}>{initials}</span>
+          </div>
+        </header>
+
+        <div className="content">
+          <Routes>
+            <Route path="dashboard" element={<CustomerDashboardPage />} />
+            <Route path="shop" element={<CustomerShopPage />} />
+            <Route path="requests" element={<CustomerRequestsPage />} />
+            <Route path="orders" element={<CustomerOrdersPage />} />
+            <Route path="quotations" element={<CustomerQuotationsBillsPage />} />
+            <Route path="payments" element={<CustomerPaymentsPage />} />
+            <Route path="assistant" element={<CustomerAssistantPage />} />
+            <Route path="notifications" element={<CustomerNotificationsPage />} />
+            <Route path="profile" element={<CustomerProfilePage />} />
+            <Route path="contact" element={<CustomerContactPage />} />
+            <Route path="*" element={<Navigate to="/customer/dashboard" replace />} />
+          </Routes>
+        </div>
+      </main>
+    </div>
+  );
 }

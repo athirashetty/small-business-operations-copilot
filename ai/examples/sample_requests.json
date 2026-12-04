@@ -1,0 +1,28 @@
+[
+  {
+    "language": "en",
+    "message": "I need 2 kg rice, 1 litre sunflower oil and 1 pack sugar",
+    "expected_items": [
+      {"product_name": "Rice", "quantity": 2, "unit": "kg"},
+      {"product_name": "Sunflower Oil", "quantity": 1, "unit": "litre"},
+      {"product_name": "Sugar", "quantity": 1, "unit": "pack"}
+    ]
+  },
+  {
+    "language": "hi",
+    "message": "2 kilo atta, 1 litre oil aur ek packet chai patti bhej do",
+    "expected_items": [
+      {"product_name": "Wheat Flour", "quantity": 2, "unit": "kg"},
+      {"product_name": "Sunflower Oil", "quantity": 1, "unit": "litre"},
+      {"product_name": "Tea", "quantity": 1, "unit": "pack"}
+    ]
+  },
+  {
+    "language": "kn",
+    "message": "ನನಗೆ 3 ಕೆಜಿ ಅಕ್ಕಿ ಮತ್ತು 2 ಪ್ಯಾಕೆಟ್ ಉಪ್ಪು ಬೇಕು",
+    "expected_items": [
+      {"product_name": "Rice", "quantity": 3, "unit": "kg"},
+      {"product_name": "Salt", "quantity": 2, "unit": "pack"}
+    ]
+  }
+]

@@ -438,3 +438,35 @@ tbody tr:hover { background: #f7f9f5; }
 .public-shell .button,.login-shell .button { text-decoration:none; }
 @media(max-width:850px) { .public-hero { min-height:410px; grid-template-columns:minmax(0,1.15fr) minmax(220px,.85fr); padding:38px; }.public-hero-art { min-height:240px; }.public-art-card { min-height:205px; }.feature-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.how-section { grid-template-columns:1fr; gap:18px; } }
 @media(max-width:580px) { .public-shell { padding:12px 12px 18px; }.public-nav { min-height:50px; }.public-brand { gap:8px; font-size:17px; }.public-brand .brand-mark { width:35px; height:35px; flex-basis:35px; }.public-nav-actions { gap:6px; }.public-nav .button { min-height:35px; padding:0 9px; font-size:9px; }.public-hero { min-height:0; grid-template-columns:1fr; gap:0; margin-top:14px; padding:30px 23px 22px; border-radius:18px; }.public-hero-copy h1 { font-size:47px; }.public-hero-copy>p { font-size:12px; }.public-hero-art { min-height:180px; margin-top:17px; }.public-art-card { width:210px; min-height:155px; gap:9px; border-radius:19px; }.public-art-card>svg:first-child { width:34px; }.public-art-card>span { font-size:22px; }.orbit-one { width:190px; height:190px; }.orbit-two { width:250px; height:250px; }.public-features { margin-top:33px; }.section-heading { margin-bottom:15px; }.section-heading h2,.how-section h2 { font-size:29px; }.feature-grid { gap:8px; }.feature-grid article { min-height:145px; padding:14px; }.feature-grid article h3 { font-size:17px; }.feature-grid article p { font-size:10px; }.how-section { gap:14px; margin-top:30px; padding:22px 0; }.how-steps { align-items:flex-start; flex-direction:column; gap:12px; }.how-steps>svg { transform:rotate(90deg); }.public-footer { flex-direction:column; font-size:9px; }.login-card { padding:25px 20px; } }
+
+/* Dukaan Saathi interactive modals, AI chat, voice extraction, and toast notifications */
+.ds-stack { display: grid; gap: 12px; }
+.ds-stack label { display: grid; gap: 6px; font-size: 12px; font-weight: 600; color: #35493b; }
+.ds-nav-scroll { overflow-y: auto; max-height: calc(100vh - 250px); padding-right: 4px; }
+.ds-icon-btn { width: 32px; height: 32px; display: grid; place-items: center; background: #f2f5f1; border: 1px solid #dce3da; border-radius: 8px; cursor: pointer; color: var(--forest); }
+.ds-icon-btn:hover { background: #e3ebe1; }
+.ds-modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(16, 47, 36, 0.48); display: grid; place-items: center; padding: 18px; overflow-y: auto; }
+.ds-modal { width: 100%; background: #fffdf8; border: 1px solid #dfe6dd; border-radius: 18px; box-shadow: 0 24px 54px rgba(16, 47, 36, 0.22); overflow: hidden; }
+.ds-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--line); background: #f7f9f5; }
+.ds-modal-head h2 { margin: 0; font-size: 21px; color: var(--forest); }
+.ds-modal-body { padding: 20px 22px; max-height: 78vh; overflow-y: auto; }
+.ds-voice-toolbar { display: grid; gap: 8px; padding: 12px; background: #f3f6f1; border: 1px solid #dfe7dd; border-radius: 11px; }
+.ds-extract-row { display: grid; grid-template-columns: 1.5fr 0.7fr 0.7fr auto; gap: 8px; align-items: center; }
+.ds-quote-line { display: grid; grid-template-columns: 1.2fr 1.2fr 0.6fr 0.6fr 0.8fr auto; gap: 8px; align-items: center; }
+.ds-chat-log { display: grid; gap: 10px; max-height: 380px; overflow-y: auto; padding: 6px 2px; }
+.ds-chat-bubble { max-width: 82%; padding: 11px 14px; border-radius: 13px; font-size: 13px; line-height: 1.55; }
+.ds-chat-bubble.user { justify-self: end; background: var(--forest); color: #fffdf6; border-bottom-right-radius: 4px; }
+.ds-chat-bubble.bot { justify-self: start; background: #f0f4ee; color: var(--ink); border: 1px solid #dfe7dd; border-bottom-left-radius: 4px; }
+.toast-stack { position: fixed; right: 18px; bottom: 18px; z-index: 80; display: grid; gap: 8px; max-width: 360px; }
+.toast-item { display: flex; align-items: center; gap: 9px; padding: 11px 14px; border-radius: 11px; font-size: 12px; font-weight: 600; box-shadow: 0 12px 26px rgba(16, 47, 36, 0.18); background: var(--forest); color: #fffdf6; }
+.toast-item.toast-error { background: #8f2d24; }
+.toast-item.toast-success { background: #1e573b; }
+.toast-close { margin-left: auto; background: transparent; border: 0; color: inherit; cursor: pointer; display: grid; place-items: center; }
+.ds-mobile-logout { display: none; }
+@media (max-width: 650px) {
+  .ds-extract-row, .ds-quote-line { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .ds-mobile-logout { display: inline-flex; }
+  .ds-nav-scroll { max-height: none; overflow-y: hidden; }
+}

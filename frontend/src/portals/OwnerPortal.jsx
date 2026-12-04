@@ -1,56 +1,148 @@
-import { useMemo, useState } from 'react';
-import { Activity, AlertTriangle, BarChart3, Boxes, Bot, Check, ChevronRight, ClipboardList, CreditCard, FileText, History, Home, LogOut, MessageCircle, Package, Plus, Search, Settings, Share2, ShoppingBag, Store, Users, Wallet, X } from 'lucide-react';
-import Dashboard from '../pages/Dashboard.jsx';
-import NewRequest from '../pages/NewRequest.jsx';
-import Inventory from '../pages/Inventory.jsx';
-import ReviewQuotation from '../pages/ReviewQuotation.jsx';
-import OrderHistory from '../pages/OrderHistory.jsx';
-import { demoCustomers, demoOrders, demoPayments, demoProducts, demoQuotations, demoSales } from '../demoData.js';
+import React from 'react';
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import {
+  BarChart3,
+  Bell,
+  Bot,
+  Boxes,
+  ClipboardList,
+  FileText,
+  HeartPulse,
+  Home,
+  LogOut,
+  PackageCheck,
+  Settings,
+  Store,
+  TrendingUp,
+  Truck,
+  Users,
+  Wallet,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
+import OwnerDashboardPage from '../pages/owner/OwnerDashboardPage.jsx';
+import OwnerInventoryPage from '../pages/owner/OwnerInventoryPage.jsx';
+import OwnerOrdersPage from '../pages/owner/OwnerOrdersPage.jsx';
+import OwnerCustomersPage from '../pages/owner/OwnerCustomersPage.jsx';
+import OwnerQuotationsBillsPage from '../pages/owner/OwnerQuotationsBillsPage.jsx';
+import OwnerUdhaarPage from '../pages/owner/OwnerUdhaarPage.jsx';
+import { OwnerPurchaseOrdersPage, OwnerSuppliersPage } from '../pages/owner/OwnerSuppliersPage.jsx';
+import {
+  OwnerAssistantPage,
+  OwnerForecastingPage,
+  OwnerHealthPage,
+  OwnerNotificationsPage,
+  OwnerReportsPage,
+  OwnerSettingsPage,
+} from '../pages/owner/OwnerAIPages.jsx';
 
-const nav = [
-  ['Dashboard','dashboard',Home],['Products & Inventory','inventory',Boxes],['Orders & Requests','requests',ClipboardList],['Customers','customers',Users],['Quotations & Billing','quotations',FileText],['Udhaar & Payments','payments',Wallet],['AI Business Assistant','assistant',Bot],['Reports & Analytics','reports',BarChart3],['Settings','settings',Settings],
+const OWNER_NAV = [
+  ['Dashboard', 'dashboard', Home],
+  ['Products & Inventory', 'inventory', Boxes],
+  ['Orders & Requests', 'requests', ClipboardList],
+  ['Customers', 'customers', Users],
+  ['Quotations & Billing', 'quotations', FileText],
+  ['Udhaar & Payments', 'payments', Wallet],
+  ['Suppliers', 'suppliers', Truck],
+  ['Purchase Orders', 'purchase-orders', PackageCheck],
+  ['AI Business Assistant', 'assistant', Bot],
+  ['Demand Forecasting', 'forecasting', TrendingUp],
+  ['Business Health', 'health', HeartPulse],
+  ['Reports & Analytics', 'reports', BarChart3],
+  ['Notifications', 'notifications', Bell],
+  ['Settings', 'settings', Settings],
 ];
-const money = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
-const titleFor = (slug) => ({'new-request':'New Request','order-history':'Order History','review-quotation':'Quotations & Billing'}[slug] || nav.find((item) => item[1] === slug)?.[0] || 'Dashboard');
 
-function DemoTag() { return <span className="demo-chip">Preview · sample data</span>; }
-function SectionHeading({ eyebrow='Shop workspace', title, description, action }) { return <div className="portal-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>{action}</div>; }
-function Notice({ children }) { return <div className="demo-notice"><AlertTriangle size={16}/><span>{children}</span></div>; }
-function Status({ value }) { const c = String(value).toLowerCase().includes('pend') || value === 'Draft' ? 'status-pending' : String(value).toLowerCase().includes('reject') ? 'status-rejected' : ''; return <span className={`status-pill ${c}`}>{value}</span>; }
+export default function OwnerPortal() {
+  const { user, shop, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const slug = location.pathname.split('/')[2] || 'dashboard';
+  const pageTitle = OWNER_NAV.find((item) => item[1] === slug)?.[0] || 'Dashboard';
 
-export default function OwnerPortal({ route, navigate, logout, requests=[], setRequests=()=>{} }) {
-  const [catalog, setCatalog] = useState(demoProducts);
-  const [query, setQuery] = useState('');
-  const [reply, setReply] = useState('');
-  const slug = route.split('/')[2] || 'dashboard';
-  const page = titleFor(slug);
-  const go = (name) => navigate(`/owner/${({'New Request':'new-request','Order History':'order-history','Review quotation':'review-quotation'}[name] || nav.find((n)=>n[0]===name)?.[1] || 'dashboard')}`);
-  const visibleProducts = useMemo(()=>catalog.filter((p)=>`${p.name} ${p.category}`.toLowerCase().includes(query.toLowerCase())),[catalog,query]);
-  const acceptRequest = (id,status) => setRequests((items)=>items.map((x)=>x.id===id?{...x,status}:x));
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
+  };
 
-  let content;
-  if (slug === 'dashboard') content = <Dashboard onNavigate={go}/>;
-  else if (slug === 'new-request') content = <NewRequest onBack={()=>go('Dashboard')} onSubmit={(form)=>setRequests(items=>[{...form,id:`REQ-${Date.now().toString().slice(-6)}`,date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),status:'Submitted (demo)'},...items])}/>;
-  else if (slug === 'inventory') content = <Inventory onBack={()=>go('Dashboard')}/>;
-  else if (slug === 'review-quotation') content = <ReviewQuotation onBack={()=>go('Dashboard')}/>;
-  else if (slug === 'order-history') content = <OrderHistory onBack={()=>go('Dashboard')}/>;
-  else if (slug === 'requests') content = <>
-    <SectionHeading title="Orders & Requests" description="Incoming customer requests and sample orders for this preview."/><Notice>Requests submitted in the customer preview appear here for this browser session. Accept/reject is temporary demo state.</Notice>
-    <div className="portal-card"><div className="portal-card-head"><div><span className="section-kicker">Customer messages</span><h2>Incoming requests</h2></div><span className="tag">{requests.length} this session</span></div>
-      {requests.length ? requests.map((r)=><article className="request-row" key={r.id}><div className="request-avatar"><Users size={18}/></div><div className="request-main"><strong>{r.customer}</strong><p>{r.message}</p><small>{r.date} · {r.id}</small></div><Status value={r.status}/><div className="row-actions"><button className="button button-small button-primary" onClick={()=>acceptRequest(r.id,'Confirmed (demo)')}><Check size={14}/> Accept</button><button className="button button-small button-quiet" onClick={()=>acceptRequest(r.id,'Declined (demo)')}><X size={14}/> Decline</button></div></article>) : <div className="portal-empty"><ClipboardList size={26}/><strong>No new requests in this session</strong><span>Customer-submitted preview requests will appear here.</span></div>}
-    </div><div className="portal-card"><div className="portal-card-head"><div><span className="section-kicker">Existing examples</span><h2>Sample order queue</h2></div></div><DataTable headers={['Order','Customer','Items','Amount','Status']} rows={demoOrders.map(o=>[o.id,o.customer,o.items,money(o.total),<Status value={o.status}/>])}/></div>
-  </>;
-  else if (slug === 'customers') content = <><SectionHeading title="Customers" description="A sample customer directory. Real profiles and balances require the shop API."/><Notice>Sample entries only. Phone numbers and balances are intentionally not represented as verified account data.</Notice><div className="portal-card"><DataTable headers={['Customer','Contact','Orders','Udhaar balance']} rows={demoCustomers.map(c=>[c.name,c.phone,c.orders,money(c.balance)])}/></div></>;
-  else if (slug === 'quotations') content = <><SectionHeading title="Quotations & Billing" description="Review example quotations. Sending, PDF generation and order conversion need backend integration." action={<button className="button button-primary" onClick={()=>go('Review quotation')}><Plus size={16}/> Review quotation</button>}/><Notice>Quotation actions on the existing review page are saved locally in this browser. No quotation is sent to a customer.</Notice><div className="portal-card"><DataTable headers={['Quote','Customer','Items','Estimate','Date','Status','Action']} rows={demoQuotations.map(q=>[q.id,q.customer,q.items,money(q.total),q.date,<Status value={q.status}/>,<button className="text-link" onClick={()=>go('Review quotation')}>Open <ChevronRight size={14}/></button>])}/></div></>;
-  else if (slug === 'payments') content = <><SectionHeading title="Udhaar & Payments" description="Track the sample ledger layout for customer credit and payments."/><Notice>No money is collected or recorded. Connect a verified ledger and payment flow before using real balances.</Notice><div className="mini-stat-grid"><MiniStat label="Sample outstanding" value={money(demoPayments.filter(p=>p.type==='Outstanding').reduce((a,p)=>a+p.amount,0))} icon={Wallet}/><MiniStat label="Sample transactions" value={demoPayments.length} icon={CreditCard}/></div><div className="portal-card"><DataTable headers={['Entry','Customer','Amount','Type','Date']} rows={demoPayments.map(p=>[p.id,p.customer,money(p.amount),<Status value={p.type}/>,p.date])}/></div></>;
-  else if (slug === 'assistant') content = <><SectionHeading eyebrow="Dukaan Saathi AI" title="Business Assistant" description="A ready space for sales, stock and customer-message assistance."/><Notice>AI extraction, chat answers and forecasts are not connected. This preview will not invent AI responses.</Notice><div className="portal-card assistant-card"><div className="assistant-intro"><span className="assistant-icon"><Bot size={25}/></span><div><h2>Ask about your dukaan</h2><p>Questions such as “What should I restock?” can be enabled after the team connects the AI service.</p></div></div><label className="field-label" htmlFor="assistant-prompt">Your question</label><textarea id="assistant-prompt" className="field textarea" value={reply} onChange={e=>setReply(e.target.value)} placeholder="Type a question to preview the assistant layout…"/><button className="button button-primary" onClick={()=>setReply('')}>Clear draft</button><p className="helper-text">No AI request was sent. A configured AI endpoint is required to answer.</p></div></>;
-  else if (slug === 'reports') content = <><SectionHeading title="Reports & Analytics" description="Sample figures below are illustrative and not connected to shop transactions."/><Notice>Do not use these example values for business decisions. Replace them with verified API data.</Notice><div className="mini-stat-grid"><MiniStat label="Example revenue" value={money(demoSales.reduce((a,x)=>a+x.value,0))} icon={Activity}/><MiniStat label="Example orders" value={demoOrders.length} icon={ShoppingBag}/><MiniStat label="Example customers" value={demoCustomers.length} icon={Users}/></div><div className="portal-card"><div className="portal-card-head"><div><span className="section-kicker">Illustrative only</span><h2>Weekly sales overview</h2></div><span className="tag">Sample values</span></div><div className="bar-chart">{demoSales.map((d)=><div className="bar-column" key={d.label}><strong>{money(d.value)}</strong><div className="bar-track"><span style={{height:`${Math.round(d.value/10)}%`}}/></div><small>{d.label}</small></div>)}</div></div></>;
-  else if (slug === 'settings') content = <><SectionHeading title="Settings" description="Preview shop profile and connection status."/><div className="settings-grid"><div className="portal-card"><span className="section-kicker">Shop profile</span><h2>Demo Kirana Store</h2><p className="muted">Owner profile details are not configured in this preview.</p><div className="setting-line"><span>Shop name</span><strong>Demo Kirana Store</strong></div><div className="setting-line"><span>Contact</span><strong>Not connected</strong></div><div className="setting-line"><span>API connection</span><Status value="Not configured"/></div></div><div className="portal-card"><span className="section-kicker">Workspace</span><h2>Connections</h2><p className="muted">Connect the confirmed backend contract to enable live data, accounts, AI and messaging.</p><button className="button button-outline" onClick={()=>navigate('/')}>View public page</button></div></div></>;
-  else content=<SectionHeading title={page} description="This page is available in the owner preview."/>;
+  const initials = (user?.name || 'DS')
+    .split(' ')
+    .map((s) => s[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
-  const active = slug === 'new-request' || slug==='order-history' || slug==='review-quotation' ? ({'new-request':'requests','order-history':'requests','review-quotation':'quotations'}[slug]) : slug;
-  return <div className="app-shell"><aside className="sidebar"><div className="brand"><span className="brand-mark"><Store size={21}/></span><span className="brand-copy"><span className="brand-name">Dukaan Saathi</span><span className="brand-caption">Owner workspace</span></span></div><div className="nav-label">Manage your shop</div><nav className="nav-list">{nav.map(([label,path,Icon])=><button key={path} className={`nav-item ${active===path?'active':''}`} onClick={()=>navigate(`/owner/${path}`)} title={label}><span className="nav-icon"><Icon size={18}/></span><span className="nav-text">{label}</span></button>)}</nav><div className="sidebar-note"><Store size={16}/><span>Preview only<br/>Changes stay in this session</span></div><button className="nav-item logout-item" onClick={logout}><span className="nav-icon"><LogOut size={18}/></span><span className="nav-text">Exit preview</span></button></aside><main className="workspace"><header className="topbar"><div className="topbar-context"><span className="topbar-overline">Owner portal</span><span className="breadcrumb"><Store size={14}/> {page}</span></div><div className="topbar-right"><DemoTag/><span className="avatar">DS</span></div></header><div className="content">{content}</div></main></div>;
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <span className="brand-mark"><Store size={21} /></span>
+          <span className="brand-copy">
+            <span className="brand-name">Dukaan Saathi</span>
+            <span className="brand-caption">Owner workspace</span>
+          </span>
+        </div>
+
+        <div className="nav-label">Manage your shop</div>
+        <nav className="nav-list ds-nav-scroll">
+          {OWNER_NAV.map(([label, path, Icon]) => (
+            <NavLink
+              key={path}
+              to={`/owner/${path}`}
+              className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+              title={label}
+            >
+              <span className="nav-icon"><Icon size={17} /></span>
+              <span className="nav-text">{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="sidebar-note">
+          <Store size={15} />
+          <span>{shop?.name}<br />Code: {shop?.shop_code}</span>
+        </div>
+
+        <button className="nav-item logout-item" onClick={handleLogout}>
+          <span className="nav-icon"><LogOut size={17} /></span>
+          <span className="nav-text">Logout</span>
+        </button>
+      </aside>
+
+      <main className="workspace">
+        <header className="topbar">
+          <div className="topbar-context">
+            <span className="topbar-overline">Owner portal</span>
+            <span className="breadcrumb"><Store size={14} /> {pageTitle}</span>
+          </div>
+          <div className="topbar-right">
+            <span className="tag tag-green">{shop?.shop_code}</span>
+            <button className="button button-small button-outline ds-mobile-logout" onClick={handleLogout}>
+              <LogOut size={13} /> Logout
+            </button>
+            <span className="avatar" title={user?.name}>{initials}</span>
+          </div>
+        </header>
+
+        <div className="content">
+          <Routes>
+            <Route path="dashboard" element={<OwnerDashboardPage />} />
+            <Route path="inventory" element={<OwnerInventoryPage />} />
+            <Route path="requests" element={<OwnerOrdersPage />} />
+            <Route path="customers" element={<OwnerCustomersPage />} />
+            <Route path="quotations" element={<OwnerQuotationsBillsPage />} />
+            <Route path="payments" element={<OwnerUdhaarPage />} />
+            <Route path="suppliers" element={<OwnerSuppliersPage />} />
+            <Route path="purchase-orders" element={<OwnerPurchaseOrdersPage />} />
+            <Route path="assistant" element={<OwnerAssistantPage />} />
+            <Route path="forecasting" element={<OwnerForecastingPage />} />
+            <Route path="health" element={<OwnerHealthPage />} />
+            <Route path="reports" element={<OwnerReportsPage />} />
+            <Route path="notifications" element={<OwnerNotificationsPage />} />
+            <Route path="settings" element={<OwnerSettingsPage />} />
+            <Route path="*" element={<Navigate to="/owner/dashboard" replace />} />
+          </Routes>
+        </div>
+      </main>
+    </div>
+  );
 }
-
-function MiniStat({label,value,icon:Icon}) { return <div className="mini-stat"><span><Icon size={18}/></span><small>{label}</small><strong>{value}</strong></div>; }
-function DataTable({headers,rows}) { return <div className="table-wrap"><table><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((row,i)=><tr key={i}>{row.map((cell,j)=><td key={j}>{cell}</td>)}</tr>)}</tbody></table>{!rows.length&&<div className="empty-state">No records to show.</div>}</div>; }
