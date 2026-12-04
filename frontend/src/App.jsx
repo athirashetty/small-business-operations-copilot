@@ -1,141 +1,58 @@
-
 import React, { useState } from 'react';
-import {
-  PlusCircle,
-  Package,
-  FileText,
-  History,
-  Store,
-  ArrowUpRight
-} from 'lucide-react';
-
+import { ArrowUpRight, ClipboardList, FileText, History, Package, Sparkles, Store } from 'lucide-react';
+import Dashboard from './pages/Dashboard.jsx';
 import NewRequest from './pages/NewRequest.jsx';
 import Inventory from './pages/Inventory.jsx';
 import ReviewQuotation from './pages/ReviewQuotation.jsx';
 import OrderHistory from './pages/OrderHistory.jsx';
 
-const cards = [
-  {
-    icon: PlusCircle,
-    title: 'New Request',
-    description: 'Create a customer order',
-    number: '01'
-  },
-  {
-    icon: Package,
-    title: 'Inventory',
-    description: 'Check available products',
-    number: '02'
-  },
-  {
-    icon: FileText,
-    title: 'Quotations',
-    description: 'Review draft quotations',
-    number: '03'
-  },
-  {
-    icon: History,
-    title: 'Order History',
-    description: 'View previous orders',
-    number: '04'
-  }
+const pages = [
+  { title: 'Dashboard', icon: Store },
+  { title: 'New Request', icon: ClipboardList },
+  { title: 'Inventory', icon: Package },
+  { title: 'Quotations', icon: FileText },
+  { title: 'Order History', icon: History },
 ];
 
-function App() {
+export default function App() {
   const [activePage, setActivePage] = useState('Dashboard');
-
-  
-    const pageComponents = {
-  'New Request': <NewRequest onBack={() => setActivePage('Dashboard')} />,
-  'Inventory': <Inventory onBack={() => setActivePage('Dashboard')} />,
-  'Quotations': <ReviewQuotation onBack={() => setActivePage('Dashboard')} />,
-  'Order History': <OrderHistory onBack={() => setActivePage('Dashboard')} />
-};
-  if (activePage !== 'Dashboard') {
-    return (
-      <div>
-        
-        {pageComponents[activePage]}
-      </div>
-    );
-  }
+  const navigate = (page) => setActivePage(page);
+  const pageClass = `content content-${activePage.toLowerCase().replaceAll(' ', '-')}`;
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: '#f5f7f4',
-      fontFamily: 'Arial, sans-serif',
-      padding: '35px',
-      color: '#183b2a'
-    }}>
-      <header style={{
-        background: '#14532d',
-        color: 'white',
-        padding: '30px 35px',
-        borderRadius: '18px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Store size={30} />
-          <h1 style={{ margin: 0 }}>Dukaan Saathi</h1>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-mark"><Store size={23} strokeWidth={2.7} /></div>
+          <div className="brand-copy">
+            <div className="brand-name">Dukaan Saathi</div>
+            <div className="brand-caption">Your shop sidekick</div>
+          </div>
         </div>
-        <p>Your smart business assistant</p>
-      </header>
-
-      <main style={{ marginTop: '35px' }}>
-        <h2>Welcome, Shopkeeper!</h2>
-        <p style={{ color: '#64756a' }}>
-          Manage customer requests, quotations and inventory in one place.
-        </p>
-
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-          gap: '22px',
-          marginTop: '28px'
-        }}>
-          {cards.map(({ icon: Icon, title, description, number }) => (
-            <div
-              key={title}
-              onClick={() => setActivePage(title)}
-              style={{
-                background: 'white',
-                padding: '26px',
-                borderRadius: '16px',
-                border: '1px solid #e5ebe5',
-                boxShadow: '0 5px 18px rgba(20, 60, 35, 0.05)',
-                cursor: 'pointer'
-              }}
-            >
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
-                <div style={{
-                  background: '#e8f3eb',
-                  padding: '12px',
-                  borderRadius: '12px',
-                  color: '#16804a'
-                }}>
-                  <Icon size={25} />
-                </div>
-                <span style={{ color: '#9aaba0', fontSize: '13px' }}>
-                  {number}
-                </span>
-              </div>
-
-              <h3 style={{ marginTop: '22px' }}>{title}</h3>
-              <p style={{ color: '#718076' }}>{description}</p>
-
-              <div style={{ color: '#16804a', marginTop: '18px' }}>
-                <ArrowUpRight size={19} />
-              </div>
-            </div>
+        <div className="nav-label">Workspace</div>
+        <nav className="nav-list" aria-label="Main navigation">
+          {pages.map(({ title, icon: Icon }) => (
+            <button key={title} className={`nav-item ${activePage === title ? 'active' : ''}`} onClick={() => navigate(title)} aria-current={activePage === title ? 'page' : undefined} title={title}>
+              <span className="nav-icon"><Icon size={19} strokeWidth={2.4} /></span>
+              <span className="nav-text">{title}</span>
+            </button>
           ))}
-        </div>
-      </main>
+        </nav>
+        <div className="sidebar-note"><strong><Sparkles size={14} /> Made for your dukaan</strong>Smart help for the little things that keep a big business moving.</div>
+      </aside>
+      <div className="workspace">
+        <header className="topbar">
+          <div className="breadcrumb">Workspace <ArrowUpRight size={13} /> <strong>{activePage}</strong></div>
+          <div className="topbar-right"><div className="live-pill"><span className="live-dot" /> Demo workspace</div><div className="avatar" aria-label="Shopkeeper">S</div></div>
+        </header>
+        <main className={pageClass}>
+          {activePage === 'Dashboard' && <Dashboard onNavigate={navigate} />}
+          {activePage === 'New Request' && <NewRequest onBack={() => navigate('Dashboard')} />}
+          {activePage === 'Inventory' && <Inventory onBack={() => navigate('Dashboard')} />}
+          {activePage === 'Quotations' && <ReviewQuotation onBack={() => navigate('Dashboard')} />}
+          {activePage === 'Order History' && <OrderHistory onBack={() => navigate('Dashboard')} />}
+        </main>
+      </div>
     </div>
   );
 }
-
-export default App;

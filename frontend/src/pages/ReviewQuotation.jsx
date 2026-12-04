@@ -1,9 +1,13 @@
-
 import { useState } from 'react';
-import { ArrowLeft, CheckCircle, XCircle, AlertTriangle, FileText } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, BadgeCheck, CheckCircle, FileText, PackageCheck, XCircle } from 'lucide-react';
 
 const STATUS_STORAGE_KEY = 'dukaan-saathi:quotation-status';
 const VALID_STATUSES = ['Pending', 'Approved', 'Rejected'];
+const items = [
+  { name: 'Rice', quantity: '2 kg', price: 120, stock: 'Available' },
+  { name: 'Cooking Oil', quantity: '1 litre', price: 150, stock: 'Available' },
+  { name: 'Sugar', quantity: '3 packets', price: 90, stock: 'Low stock' },
+];
 
 function readSavedStatus() {
   try {
@@ -16,175 +20,39 @@ function readSavedStatus() {
 
 export default function ReviewQuotation({ onBack }) {
   const [status, setStatus] = useState(readSavedStatus);
-
   const updateStatus = (nextStatus) => {
     setStatus(nextStatus);
-    try {
-      window.localStorage.setItem(STATUS_STORAGE_KEY, nextStatus);
-    } catch {
-      // Keep the current status usable when browser storage is unavailable.
-    }
+    try { window.localStorage.setItem(STATUS_STORAGE_KEY, nextStatus); } catch { /* Keep this session usable when storage is unavailable. */ }
   };
-
-  const items = [
-    { name: 'Rice', quantity: '2 kg', price: 120, stock: 'Available' },
-    { name: 'Cooking Oil', quantity: '1 litre', price: 150, stock: 'Available' },
-    { name: 'Sugar', quantity: '3 packets', price: 90, stock: 'Low stock' },
-  ];
-
   const total = items.reduce((sum, item) => sum + item.price, 0);
 
   return (
-    <div style={styles.page}>
-      <button style={styles.back} onClick={onBack}>
-        <ArrowLeft size={18} /> Back
-      </button>
-
-      <div style={styles.heading}>
-        <FileText size={28} color="#286344" />
+    <>
+      <button className="back-link" onClick={onBack}><ArrowLeft size={17} /> Back to dashboard</button>
+      <div className="page-heading"><div><div className="eyebrow"><FileText size={15} /> Ready for your call</div><h1>Review quotation</h1><p>Check the items and estimated total before deciding.</p></div><span className={`tag ${status === 'Approved' ? 'tag-green' : status === 'Rejected' ? 'tag-orange' : 'tag-yellow'}`}><BadgeCheck size={14} /> {status}</span></div>
+      <div className="quotation-grid">
         <div>
-          <h1>Review Quotation</h1>
-          <p>Check the extracted items before approving the order.</p>
+          <section className="panel" style={{ padding: 22 }}>
+            <div className="panel-head"><div><div className="section-kicker">Customer snapshot</div><h2>Who’s this for?</h2></div><span className="tag">Draft quote</span></div>
+            <div className="customer-strip"><div><span>Customer</span><strong>Rahul</strong></div><div><span>Request</span><strong>2 kg rice, 1 litre oil and 3 packets of sugar</strong></div></div>
+          </section>
+          <section className="panel table-panel" style={{ padding: 22, marginTop: 18 }}>
+            <div className="panel-head"><div><div className="section-kicker">Double-check the basket</div><h2>Requested items</h2></div><span className="tag tag-yellow">{items.length} items</span></div>
+            <div className="table-wrap"><table><thead><tr><th>Product</th><th>Quantity</th><th>Price</th><th>Stock check</th></tr></thead><tbody>{items.map((item, index) => <tr key={item.name}><td><div className="product-cell"><span className={`product-thumb ${index === 1 ? 'orange' : index === 2 ? 'yellow' : ''}`}><PackageCheck size={17} /></span><strong>{item.name}</strong></div></td><td>{item.quantity}</td><td><strong>₹{item.price}</strong></td><td><span className={`tag ${item.stock === 'Available' ? 'tag-green' : 'tag-orange'}`}>{item.stock === 'Available' ? '✓ Available' : '⚠ Low stock'}</span></td></tr>)}</tbody></table></div>
+            <div className="warning-box"><AlertTriangle size={17} /><span>Demo data only. Final stock and prices must be verified by the backend.</span></div>
+          </section>
         </div>
+        <aside className="panel quotation-side">
+          <div className="section-kicker">Your decision</div><h2 style={{ margin: '7px 0 0', fontSize: 23 }}>Order summary</h2>
+          <div className="total-row"><span>Estimated total</span><strong>₹{total}</strong></div>
+          <div className="approval-status" role="status">Current status: {status}</div>
+          <div className="approval-actions">
+            <button className="button button-primary" onClick={() => updateStatus('Approved')}><CheckCircle size={18} /> Approve quotation</button>
+            <button className="button button-danger" onClick={() => updateStatus('Rejected')}><XCircle size={18} /> Reject quotation</button>
+          </div>
+          <p style={{ margin: '15px 0 0', color: '#625c68', fontSize: 11, lineHeight: 1.5 }}>Your choice is saved in this browser and stays after refresh.</p>
+        </aside>
       </div>
-
-      <div style={styles.card}>
-        <h3>Customer Details</h3>
-        <p><strong>Customer:</strong> Rahul</p>
-        <p><strong>Request:</strong> 2 kg rice, 1 litre oil and 3 packets of sugar</p>
-      </div>
-
-      <div style={styles.card}>
-        <h3>Extracted Items</h3>
-        <div style={styles.tableWrapper}>
-          <table style={styles.table}>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Price (₹)</th>
-                <th>Stock Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.name}>
-                  <td>{item.name}</td>
-                  <td>{item.quantity}</td>
-                  <td>{item.price}</td>
-                  <td style={{ color: item.stock === 'Available' ? '#26734d' : '#b7791f' }}>
-                    {item.stock === 'Available' ? '✓ ' : '⚠ '}
-                    {item.stock}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div style={styles.total}>
-          <span>Estimated Total</span>
-          <strong>₹{total}</strong>
-        </div>
-
-        <p style={styles.note}>
-          <AlertTriangle size={17} />
-          Demo data only. Final stock and prices must be verified by the backend.
-        </p>
-      </div>
-
-      <div style={styles.card}>
-        <h3>Shopkeeper Approval</h3>
-        <p>Current Status: <strong>{status}</strong></p>
-
-        <div style={styles.actions}>
-          <button style={styles.approve} onClick={() => updateStatus('Approved')}>
-            <CheckCircle size={18} /> Approve
-          </button>
-          <button style={styles.reject} onClick={() => updateStatus('Rejected')}>
-            <XCircle size={18} /> Reject
-          </button>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }
-
-const styles = {
-  page: {
-    maxWidth: '1000px',
-    margin: '0 auto',
-    padding: '35px 24px',
-    color: '#263c31',
-  },
-  back: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    border: 'none',
-    background: 'transparent',
-    color: '#42634e',
-    cursor: 'pointer',
-    marginBottom: '20px',
-  },
-  heading: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '14px',
-    marginBottom: '25px',
-  },
-  card: {
-    background: 'white',
-    padding: '25px',
-    borderRadius: '15px',
-    marginBottom: '20px',
-    boxShadow: '0 5px 25px rgba(0,0,0,0.05)',
-  },
-  tableWrapper: { overflowX: 'auto' },
-  table: {
-    width: '100%',
-    borderCollapse: 'collapse',
-    textAlign: 'left',
-  },
-  total: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    borderTop: '1px solid #e5ebe6',
-    marginTop: '20px',
-    paddingTop: '18px',
-    fontSize: '19px',
-  },
-  note: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    color: '#9a6b21',
-    background: '#fff8e8',
-    padding: '12px',
-    borderRadius: '8px',
-    fontSize: '13px',
-  },
-  actions: { display: 'flex', gap: '12px', marginTop: '18px' },
-  approve: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    background: '#286344',
-    color: 'white',
-    border: 'none',
-    padding: '12px 20px',
-    borderRadius: '8px',
-    cursor: 'pointer',
-  },
-  reject: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    background: '#fff0f0',
-    color: '#b42318',
-    border: 'none',
-    padding: '12px 20px',
-    borderRadius: '8px',
-    cursor: 'pointer',
-  },
-};
